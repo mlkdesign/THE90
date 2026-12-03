@@ -257,11 +257,11 @@
   var lockedNote = $('[data-window-locked]', screen);
   var secondsCell = $('[data-window-seconds]', screen);
   var ring = $('[data-window-ring]', screen);
-  var windowBox = $('[data-live-window]', screen);
   var RING = 2 * Math.PI * 24;
   var WINDOW_SECONDS = 15;
   var countdown = null;
   var answered = null;
+  var windowOpen = false;
 
   var WINDOW_OPTIONS = [
     { id: 'home', label: clubName(HOME), share: 38 },
@@ -281,45 +281,53 @@
     WINDOW_OPTIONS.forEach(function (option) {
       var button = el('button', 'live-option' + (answered === option.id ? ' is-on' : ''));
       button.type = 'button';
-      button.disabled = Boolean(answered);
+      /* An answer is not a commitment while the clock is still running —
+         the window stays open and the pick can be moved to another option
+         as many times as you like. It settles when the timer does. */
+      button.disabled = !windowOpen;
       button.appendChild(el('span', null, option.label));
       button.appendChild(el('b', null, option.share + '%'));
       button.addEventListener('click', function () {
+        if (!windowOpen) return;
         answered = option.id;
-        stopWindow(true);
         renderWindow();
       });
       optionsHost.appendChild(button);
     });
+
     if (!lockedNote) return;
-    if (answered) {
-      var chosen = WINDOW_OPTIONS.filter(function (o) { return o.id === answered; })[0];
+    var chosen = WINDOW_OPTIONS.filter(function (o) { return o.id === answered; })[0];
+    if (chosen && windowOpen) {
+      lockedNote.textContent = chosen.label + ' · change it until the timer ends';
+    } else if (chosen) {
       lockedNote.textContent = 'Pick locked — ' + chosen.label + ' · +20 points';
-      lockedNote.hidden = false;
-    } else {
-      lockedNote.hidden = true;
+    } else if (!windowOpen) {
+      lockedNote.textContent = 'Window closed — no pick made';
     }
+    lockedNote.hidden = !chosen && windowOpen;
   }
 
-  function stopWindow(keepOpen) {
+  function stopWindow() {
     window.clearInterval(countdown);
     countdown = null;
-    if (!keepOpen && windowBox) screen.classList.remove('is-window-open');
+    windowOpen = false;
+    screen.classList.remove('is-window-open');
   }
 
   function startWindow() {
-    stopWindow();
-    renderWindow();
-    if (answered) return;
+    window.clearInterval(countdown);
     var left = WINDOW_SECONDS;
+    windowOpen = true;
     screen.classList.add('is-window-open');
     if (secondsCell) secondsCell.textContent = left;
     paintRing(1);
+    renderWindow();
     countdown = window.setInterval(function () {
       left -= 1;
       if (secondsCell) secondsCell.textContent = Math.max(0, left);
       paintRing(Math.max(0, left) / WINDOW_SECONDS);
       if (left > 0) return;
+      // the clock runs out and whatever is selected is what stands
       stopWindow();
       renderWindow();
     }, 1000);

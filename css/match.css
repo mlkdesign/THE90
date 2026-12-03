@@ -961,30 +961,34 @@
    and reachable from the keyboard.
    ========================================================= */
 
-/* the Details chip on a daily pick card — top-left of the card head,
-   clear of the kickoff tab above it and the score controls below */
+/* the Details chip on a daily pick card — top-right of the card head, clear
+   of the kickoff tab beside it and the score controls below. It wears the
+   same surface as the info glyph under it: #F7FAF8 at half strength, which
+   is what that icon is, so the two read as one family. The type goes dark,
+   the way it does on every light plate in the app. */
 .mcard__details {
   position: absolute;
   z-index: 3;
   top: 8px;
-  left: 8px;
+  right: 8px;
   height: 24px;
   padding: 0 8px;
   display: inline-flex;
   align-items: center;
   gap: 3px;
   border-radius: 12px;
-  background: rgba(0, 0, 0, .45);
+  background: rgba(247, 250, 248, .5);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  color: var(--text-primary);
+  color: var(--text-on-brand);
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
   transition: background .18s ease, transform .12s ease;
 }
-.mcard__details img { opacity: .7; }
-.mcard__details:hover { background: rgba(0, 0, 0, .65); }
+/* the chevron ships brand green; on this plate it reads as the type does */
+.mcard__details img { filter: brightness(0); opacity: .8; }
+.mcard__details:hover { background: rgba(247, 250, 248, .72); }
 .mcard__details:active { transform: scale(.95); }
 .mcard__details:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
 
