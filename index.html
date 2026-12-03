@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/leagues.css?v=62">
 <link rel="stylesheet" href="css/arena.css?v=67">
 <link rel="stylesheet" href="css/live.css?v=5">
+<link rel="stylesheet" href="css/match.css?v=1">
 <link rel="stylesheet" href="css/league.css?v=53">
 <link rel="stylesheet" href="css/my-zone.css?v=9">
 <link rel="stylesheet" href="css/ranks.css?v=1">
@@ -1470,38 +1471,36 @@
 
         </section>
 
-        <!-- ============ SCREEN: LIVE MATCH ============ -->
-        <section class="screen screen--live" data-screen="live-match">
-          <header class="live-head">
-            <button type="button" data-go="main" aria-label="Back">
+        <!-- ============ SCREEN: MATCH ============ -->
+        <!-- One page for every match, whatever state it is in. The screen keeps
+             the name `live-match` so the router, the footer rules and the entry
+             points that already exist carry on working; `data-match-variant` is
+             what says which state is on show. Everything in here is a static
+             design example — js/match.js only swaps prepared content. -->
+        <section class="screen screen--match" data-screen="live-match" data-match-variant="live">
+          <header class="live-head match-top">
+            <button type="button" data-match-back aria-label="Back">
               <img src="assets/icons/chevron-down.svg" alt="" width="20" height="20">
             </button>
-            <h1 data-live-title>El Clásico · Live</h1>
+            <h1>Match</h1>
             <span aria-hidden="true"></span>
           </header>
 
-          <div class="live-scroll" data-live-scroll>
-            <div class="live-board">
-              <div class="live-board__meta">
-                <span class="live-board__status"><i></i>Live <b data-live-minute>67’</b></span>
-                <span class="live-board__where" data-live-where>La Liga · Bernabéu</span>
-              </div>
-              <div class="live-board__teams">
-                <span class="live-board__team">
-                  <img data-live-home-logo alt="">
-                  <small data-live-home-name></small>
-                </span>
-                <strong class="live-board__score">
-                  <span data-live-home-score>2</span><i>–</i><span data-live-away-score>1</span>
-                </strong>
-                <span class="live-board__team">
-                  <img data-live-away-logo alt="">
-                  <small data-live-away-name></small>
-                </span>
-              </div>
-            </div>
+          <div class="match-scroll" data-match-scroll>
 
-            <div class="live-content">
+            <!-- ---------- match header ---------- -->
+            <section class="match-head" aria-label="Match summary" data-match-head></section>
+
+            <!-- ---------- live only: the pitch and the prediction window ---------- -->
+            <div class="match-live" data-match-live hidden>
+              <div class="match-pitch" aria-hidden="true">
+                <span class="match-pitch__box match-pitch__box--l"></span>
+                <span class="match-pitch__box match-pitch__box--r"></span>
+                <span class="match-pitch__mid"></span>
+                <span class="match-pitch__circle"></span>
+                <span class="match-pitch__ball"></span>
+              </div>
+
               <section class="live-window" data-live-window aria-live="polite">
                 <div class="live-window__head">
                   <span class="live-window__tag">Live window</span>
@@ -1517,14 +1516,33 @@
                 <div class="live-window__options" data-window-options></div>
                 <p class="live-window__locked" data-window-locked hidden></p>
               </section>
+            </div>
 
-              <section class="live-events" aria-labelledby="live-events-title">
-                <div class="live-events__head">
-                  <p class="section-label" id="live-events-title"><i aria-hidden="true">◆</i> Match events</p>
-                  <button class="pill-tag" type="button" data-events-order aria-pressed="true">Newest first</button>
-                </div>
-                <div class="live-events__list" data-events-list></div>
-              </section>
+            <!-- ---------- tabs ---------- -->
+            <div class="match-tabs-sticky">
+              <div class="match-tabs" role="tablist" aria-label="Match sections" data-match-tabs>
+                <button class="is-active" type="button" role="tab" aria-selected="true" aria-controls="match-panel-events" id="match-tab-events" data-match-tab="events">Events</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="match-panel-lineups" id="match-tab-lineups" data-match-tab="lineups">Line-ups</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="match-panel-stats" id="match-tab-stats" data-match-tab="stats">Stats</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="match-panel-h2h" id="match-tab-h2h" data-match-tab="h2h">H2H</button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="match-panel-table" id="match-tab-table" data-match-tab="table">Table</button>
+                <i class="match-tabs__indicator" data-match-tab-indicator aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- ---------- the open tab ---------- -->
+            <div class="match-panels" data-match-panels>
+              <section class="match-panel" role="tabpanel" id="match-panel-events" aria-labelledby="match-tab-events" data-match-panel="events" tabindex="0"></section>
+              <section class="match-panel" role="tabpanel" id="match-panel-lineups" aria-labelledby="match-tab-lineups" data-match-panel="lineups" tabindex="0" hidden></section>
+              <section class="match-panel" role="tabpanel" id="match-panel-stats" aria-labelledby="match-tab-stats" data-match-panel="stats" tabindex="0" hidden></section>
+              <section class="match-panel" role="tabpanel" id="match-panel-h2h" aria-labelledby="match-tab-h2h" data-match-panel="h2h" tabindex="0" hidden></section>
+              <section class="match-panel" role="tabpanel" id="match-panel-table" aria-labelledby="match-tab-table" data-match-panel="table" tabindex="0" hidden></section>
+            </div>
+
+            <!-- ---------- the advertising slot, 716×320 art at 358×160 ---------- -->
+            <div class="match-ad">
+              <span class="match-ad__tag">Sponsored AD</span>
+              <img class="match-ad__art" src="assets/ads/pepsi-football.png" alt="Pepsi — Celebrate Football">
             </div>
           </div>
         </section>
@@ -2121,12 +2139,13 @@
 <script src="vendor/lottie-light.min.js"></script>
 <script src="js/data.js?v=6"></script>
 <script src="js/follows.js?v=1"></script>
-<script src="js/pick-card.js?v=24"></script>
+<script src="js/pick-card.js?v=25"></script>
 <script src="js/leaderboard.js?v=1"></script>
 <script src="js/app.js?v=18"></script>
-<script src="js/main.js?v=32"></script>
+<script src="js/main.js?v=33"></script>
 <script src="js/news.js?v=1"></script>
-<script src="js/live.js?v=3"></script>
+<script src="js/live.js?v=4"></script>
+<script src="js/match.js?v=1"></script>
 <script src="js/rankings.js?v=15"></script>
 <script src="js/thearena.js?v=8"></script>
 <script src="js/tournament.js?v=60"></script>

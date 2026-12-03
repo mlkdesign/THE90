@@ -1,0 +1,1010 @@
+/* =========================================================
+   THE90 — the match page
+
+   One page for every match. The states it can be in — not
+   started, live, half-time, full-time, postponed and the rest —
+   are prepared examples, switched by js/match.js, not a state
+   machine. Everything here borrows the app's own surfaces:
+   the header bar and the prediction window come from live.css,
+   the tab strip is the one the league and the tournament carry.
+   ========================================================= */
+
+.screen--match {
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+/* the bar is live.css's .live-head; this only names the page */
+.match-top h1 { letter-spacing: .08em; }
+
+.match-scroll {
+  position: absolute;
+  inset: 102px 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.match-scroll::-webkit-scrollbar { display: none; }
+
+
+/* =========================================================
+   Match header
+   ========================================================= */
+
+.match-head {
+  width: 390px;
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+/* competition, round, stadium — each line only appears when it has
+   something to say, so a match with no venue leaves no empty gap */
+.match-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.match-meta__logo {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: var(--text-primary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.match-meta__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.match-meta__name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-meta__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 14px;
+}
+.match-meta__line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.match-meta__line i {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* the two teams either side of the score or the kickoff time */
+.match-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.match-team {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.match-team img {
+  width: 56px;
+  height: 56px;
+  padding: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .06);
+  object-fit: contain;
+}
+.match-team b {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  /* two lines, so "Borussia Dortmund" never pushes the score off centre */
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.match-centre {
+  min-width: 96px;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.match-centre__score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 36px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 40px;
+  white-space: nowrap;
+}
+.match-centre__score i {
+  color: rgba(255, 255, 255, .35);
+  font-size: 24px;
+  font-style: normal;
+}
+/* a match that has not kicked off shows the date and the time instead */
+.match-centre__kickoff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.match-centre__kickoff b {
+  color: #fff;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 30px;
+}
+.match-centre__kickoff small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+/* the status chip: Live, Half-time, Full-time, Postponed… */
+.match-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 2px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .1);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.match-state--live {
+  background: rgba(36, 255, 0, .1);
+  color: var(--brand-primary);
+}
+.match-state--live i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px rgba(36, 255, 0, .7);
+  animation: match-live-pulse 1.4s ease-in-out infinite;
+}
+@keyframes match-live-pulse { 50% { opacity: .35; } }
+.match-state--off {
+  background: rgba(240, 93, 93, .12);
+  color: var(--status-error-text);
+}
+
+/* the small print under the score: half-time score, extra time, penalties */
+.match-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+.match-breakdown span { white-space: nowrap; }
+.match-breakdown b {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+/* a word about why a match is not being played */
+.match-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+
+/* =========================================================
+   Live: the pitch and the prediction window
+   ========================================================= */
+
+.match-live {
+  width: 390px;
+  padding: 16px 16px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.match-live[hidden] { display: none; }
+
+/* the app's own dashed pitch, drawn wide and low so the window sits on it */
+.match-pitch {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  border: 1px dashed rgba(247, 250, 248, .3);
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 140% at 50% 0%, rgba(36, 255, 0, .12), rgba(36, 255, 0, 0) 70%),
+    #101a15;
+}
+.match-pitch span {
+  position: absolute;
+  border: 1px dashed rgba(247, 250, 248, .3);
+}
+.match-pitch__box {
+  top: 50%;
+  width: 34px;
+  height: 52px;
+  transform: translateY(-50%);
+}
+.match-pitch__box--l { left: -1px; border-left: 0; }
+.match-pitch__box--r { right: -1px; border-right: 0; }
+.match-pitch__mid {
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  width: 0;
+  border-width: 0 0 0 1px;
+}
+.match-pitch__circle {
+  top: 50%;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+/* a ball drifting over the halfway line — staging, nothing is being played */
+.match-pitch__ball {
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow: 0 0 14px rgba(36, 255, 0, .8);
+  transform: translate(-50%, -50%);
+  animation: match-ball-drift 5.5s ease-in-out infinite;
+}
+@keyframes match-ball-drift {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25%      { transform: translate(-280%, -160%); }
+  50%      { transform: translate(140%, 90%); }
+  75%      { transform: translate(260%, -120%); }
+}
+
+/* the window itself is live.css's; it only needs to lose its own gutter here */
+.match-live .live-window { padding: 16px; gap: 12px; }
+.match-live .live-window h2 { font-size: 18px; line-height: 24px; }
+
+
+/* =========================================================
+   Tabs — the control the league and the tournament carry
+   ========================================================= */
+
+.match-tabs-sticky {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  width: 390px;
+  background: var(--bg-primary);
+}
+.match-tabs {
+  position: relative;
+  display: flex;
+  width: 100%;
+  padding: 0 16px;
+  overflow-x: auto;
+  overflow-y: clip;
+  scroll-padding-inline: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  background: var(--bg-primary);
+  scrollbar-width: none;
+}
+.match-tabs::-webkit-scrollbar { display: none; }
+.match-tabs button {
+  height: 44px;
+  flex: none;
+  padding: 0 14px;
+  color: rgba(247, 250, 248, .5);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: color .18s ease;
+}
+.match-tabs button:first-child { padding-left: 0; }
+.match-tabs button:last-of-type { padding-right: 16px; }
+.match-tabs button.is-active { color: var(--text-primary); font-weight: 600; }
+.match-tabs button:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: -4px; border-radius: 8px; }
+.match-tabs__indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--brand-primary);
+  transition: transform .24s cubic-bezier(.2, .8, .3, 1), width .24s cubic-bezier(.2, .8, .3, 1);
+}
+
+.match-panels { width: 390px; }
+.match-panel {
+  padding: 16px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.match-panel[hidden] { display: none; }
+.match-panel:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: -2px; border-radius: 16px; }
+
+/* every tab says when its content was last refreshed */
+.match-updated {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.match-card {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px;
+  background: var(--bg-surface);
+}
+.match-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+.match-subhead b {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.match-subhead small { color: var(--text-dim); font-size: 10px; line-height: 14px; }
+
+
+/* =========================================================
+   Events
+   ========================================================= */
+
+.mev {
+  padding: 12px 0;
+  display: grid;
+  grid-template-columns: 38px 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.mev:last-child { border-bottom: 0; }
+.mev__minute {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 20px;
+}
+.mev__icon {
+  width: 20px;
+  height: 20px;
+  color: rgba(255, 255, 255, .55);
+}
+.mev__icon svg { width: 20px; height: 20px; display: block; }
+.mev__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mev__copy strong {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.mev__copy small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.mev__crest {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  object-fit: contain;
+}
+.mev__score {
+  color: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 20px;
+}
+.mev--goal .mev__icon { color: var(--brand-primary); filter: drop-shadow(0 0 6px rgba(36, 255, 0, .6)); }
+.mev--goal .mev__copy strong { color: var(--brand-primary); }
+.mev--yellow .mev__icon { color: #ffc94a; }
+.mev--red .mev__icon { color: var(--input-border-error); }
+.mev--var .mev__icon { color: #0099ff; }
+/* the half-time rule, a line across the feed rather than a row */
+.mev-break {
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.mev-break::before,
+.mev-break::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, .1);
+}
+
+
+/* =========================================================
+   Line-ups
+   ========================================================= */
+
+.mlu-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .1);
+}
+.mlu-switch button {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 99px;
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: background .18s ease, color .18s ease;
+}
+.mlu-switch button img { width: 16px; height: 16px; object-fit: contain; }
+.mlu-switch button.is-on { background: var(--brand-primary); color: var(--text-on-brand); font-weight: 600; }
+.mlu-switch button:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+.mlu-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+.mlu-meta b { color: var(--text-primary); font-size: 12px; font-weight: 600; line-height: 18px; }
+.mlu-confirmed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--brand-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+.mlu-confirmed img { width: 12px; height: 12px; }
+
+/* the eleven, stood on the pitch in the shape the formation names */
+.mlu-pitch {
+  position: relative;
+  aspect-ratio: 358 / 420;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 20px;
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(36, 255, 0, .12), rgba(36, 255, 0, 0) 65%),
+    #0f1a13;
+}
+.mlu-pitch::before,
+.mlu-pitch::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  border: 1px dashed rgba(247, 250, 248, .18);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* the halfway line and the centre circle */
+.mlu-pitch::before { top: 50%; width: calc(100% - 20px); height: 0; }
+.mlu-pitch::after { top: 50%; width: 92px; height: 92px; border-radius: 50%; transform: translate(-50%, -50%); }
+.mlu-line {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+.mlu-man {
+  width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mlu-man__shirt {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(36, 255, 0, .45);
+  border-radius: 50%;
+  background: rgba(36, 255, 0, .12);
+  color: var(--brand-primary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.mlu-man__name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #fff;
+  font-size: 9px;
+  line-height: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mlu-list { display: flex; flex-direction: column; }
+.mlu-row {
+  padding: 9px 0;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.mlu-row:last-child { border-bottom: 0; }
+.mlu-row__no {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+.mlu-row__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mlu-row__pos {
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.mlu-coach {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mlu-coach small { color: var(--text-dim); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+.mlu-coach b { color: var(--text-primary); font-size: 12px; font-weight: 600; }
+
+
+/* =========================================================
+   Stats
+   ========================================================= */
+
+.mstat { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+.mstat__row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 10px;
+}
+.mstat__value {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 18px;
+}
+.mstat__value--away { text-align: right; }
+.mstat__label {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+/* the comparison bar: the two shares meet in the middle */
+.mstat__bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+  height: 4px;
+}
+.mstat__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+.mstat__bar i:first-child { background: var(--brand-primary); }
+.mstat__bar i:last-child { background: rgba(255, 255, 255, .22); }
+.mstat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+.mstat-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+.mstat-legend img { width: 18px; height: 18px; object-fit: contain; }
+
+
+/* =========================================================
+   H2H
+   ========================================================= */
+
+.mh2h {
+  padding: 10px 0;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.mh2h:last-child { border-bottom: 0; }
+.mh2h__date { color: var(--text-dim); font-size: 10px; line-height: 14px; }
+.mh2h__teams {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mh2h__score {
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mh2h__badge {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+}
+.mh2h__badge--w { background: rgba(36, 255, 0, .15); color: var(--brand-primary); }
+.mh2h__badge--d { background: rgba(255, 255, 255, .12); color: var(--text-primary); }
+.mh2h__badge--l { background: rgba(240, 93, 93, .15); color: var(--status-error-text); }
+
+
+/* =========================================================
+   Table
+   ========================================================= */
+
+.mtable { width: 100%; border-collapse: collapse; }
+.mtable th {
+  padding: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-align: right;
+  text-transform: uppercase;
+}
+.mtable th:first-child,
+.mtable th:nth-child(2) { text-align: left; }
+.mtable td {
+  padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: right;
+}
+.mtable td:first-child { width: 22px; color: var(--text-muted); text-align: left; }
+.mtable td:nth-child(2) { text-align: left; }
+.mtable__club {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mtable__club img { width: 18px; height: 18px; flex: none; object-fit: contain; }
+.mtable__club span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mtable td:last-child { font-weight: 700; }
+/* the two clubs this page is about */
+.mtable tr.is-here td { background: rgba(36, 255, 0, .08); }
+.mtable tr.is-here td:first-child { border-radius: 8px 0 0 8px; color: var(--brand-primary); }
+.mtable tr.is-here td:last-child { border-radius: 0 8px 8px 0; color: var(--brand-primary); }
+
+
+/* =========================================================
+   The states a tab can be in
+   ========================================================= */
+
+/* loading */
+.msk { display: flex; flex-direction: column; gap: 10px; }
+.msk i {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .06) 25%, rgba(255, 255, 255, .14) 37%, rgba(255, 255, 255, .06) 63%);
+  background-size: 400% 100%;
+  animation: msk-sweep 1.3s ease-in-out infinite;
+}
+.msk i:nth-child(odd) { width: 100%; }
+.msk i:nth-child(even) { width: 68%; }
+.msk i.msk--block { height: 56px; border-radius: 16px; }
+@keyframes msk-sweep { to { background-position: -135% 0; } }
+
+/* nothing to show, and nothing wrong */
+.mstate {
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  text-align: center;
+}
+.mstate strong { color: var(--text-primary); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mstate p {
+  max-width: 250px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.mstate button {
+  height: 38px;
+  margin-top: 4px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  transition: filter .18s ease, transform .12s ease;
+}
+.mstate button:hover { filter: brightness(1.06); }
+.mstate button:active { transform: scale(.97); }
+.mstate button:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.mstate--error strong { color: var(--status-error-text); }
+
+
+/* =========================================================
+   The advertising slot — 716×320 art, 358×160 in the frame
+   ========================================================= */
+
+.match-ad {
+  position: relative;
+  width: 358px;
+  margin: 8px 16px 0;
+  aspect-ratio: 716 / 320;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 24px;
+  background: #101a15;
+}
+.match-ad__art { width: 100%; height: 100%; object-fit: cover; }
+.match-ad__tag {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  color: rgba(255, 255, 255, .55);
+  font-size: 10px;
+}
+
+/* the nav bar is the only thing in the footer here, and the page
+   has to clear it */
+.match-scroll::after {
+  content: '';
+  display: block;
+  height: calc(var(--navbar-h) + 24px);
+}
+
+
+/* =========================================================
+   The variant switcher — a demo control, outside the phone
+   ========================================================= */
+
+.match-demo {
+  position: relative;
+  z-index: 2;
+  width: min(820px, 100%);
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 20px;
+  background: rgba(20, 20, 20, .92);
+}
+.match-demo.is-on { display: flex; }
+.match-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.match-demo__label {
+  width: 100%;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.match-demo button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 99px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.match-demo button:hover { background: rgba(255, 255, 255, .08); }
+.match-demo button.is-on {
+  border-color: var(--brand-primary);
+  background: rgba(36, 255, 0, .12);
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+.match-demo button:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.match-demo__note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-pitch__ball,
+  .match-state--live i,
+  .msk i { animation: none; }
+}
+
+
+/* =========================================================
+   The ways in, on screens that already existed
+
+   Both are small, out of the way of the controls beside them,
+   and reachable from the keyboard.
+   ========================================================= */
+
+/* the Details chip on a daily pick card — top-left of the card head,
+   clear of the kickoff tab above it and the score controls below */
+.mcard__details {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  transition: background .18s ease, transform .12s ease;
+}
+.mcard__details img { opacity: .7; }
+.mcard__details:hover { background: rgba(0, 0, 0, .65); }
+.mcard__details:active { transform: scale(.95); }
+.mcard__details:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+/* today's rows keep their shortcut into the pick, now as a chip of its own
+   so the row around it is free to open the match */
+button.fxrow__pick {
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: rgba(36, 255, 0, .12);
+  font-family: inherit;
+  transition: background .18s ease, transform .12s ease;
+}
+button.fxrow__pick:hover { background: rgba(36, 255, 0, .2); }
+button.fxrow__pick:active { transform: scale(.94); }
+button.fxrow__pick:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+/* a row is a button now, in every state */
+.fxrow[role="button"] { cursor: pointer; }
+.fxrow[role="button"]:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+  border-radius: 12px;
+}

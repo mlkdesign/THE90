@@ -148,6 +148,10 @@
             '<span class="pitch__circle"></span>' +
           '</div>' +
           '<span class="mcard__when">' + (opts.when || 'Today') + ' · ' + match.kickoff + '</span>' +
+          /* Its own chip in the corner, clear of the score controls below. */
+          '<button class="mcard__details" type="button" data-open-match="' + (match.status || 'upcoming') +
+            '" aria-label="Open match details for ' + home.name + ' versus ' + away.name + '">Details' +
+            '<img src="assets/icons/chevron-right.svg" alt="" width="12" height="12"></button>' +
           '<div class="mcard__teams">' +
             '<div class="mcard__team">' +
               '<img class="mcard__crest" src="' + T.logo(match.home) + '" alt="">' +

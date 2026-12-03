@@ -463,21 +463,27 @@
 
   function fixtureRow(m) {
     var name = T.club(m.home).name + ' versus ' + T.club(m.away).name;
-    var action = '', state = '', label = name;
+    /* Every row opens the match page — a played row used to lead nowhere.
+       Today's upcoming rows keep their shortcut into the pick, on a chip of
+       its own so the row itself is free to open the match. */
+    var action = ' data-open-match="' + m.status + '"', state = '', label = name;
     if (m.status === 'live') {
-      action = ' data-go="live-match" data-live-id="' + m.id + '"';
       label += ', live, ' + m.score.home + ' to ' + m.score.away + ', ' + m.minute + ' minutes. Open the match';
       state = '<b class="fxrow__score">' + m.score.home + ' – ' + m.score.away + '</b>' +
         '<span class="fxrow__minute"><i class="fxrow__dot"></i>' + m.minute + '’</span>';
     } else if (m.status === 'finished') {
+      label += ', finished, ' + m.score.home + ' to ' + m.score.away + '. Open the match';
       state = '<b class="fxrow__score">' + m.score.home + ' – ' + m.score.away + '</b><small class="fxrow__ft">FT</small>';
     } else {
+      label += ', ' + m.kickoff + '. Open the match';
       state = '<b class="fxrow__time">' + m.kickoff + '</b>';
       var pick = picks[m.id];
-      if (pick && hasPick(pick)) state += '<small class="fxrow__pick">' + pick.score.home + ' – ' + pick.score.away + '</small>';
       if (selectedDay.isToday) {
-        action = ' data-open-pick="' + m.id + '"';
-        label += ', ' + m.kickoff + '. Open your pick';
+        state += '<button class="fxrow__pick" type="button" data-open-pick="' + m.id + '"' +
+          ' aria-label="' + (pick && hasPick(pick) ? 'Change' : 'Make') + ' your pick for ' + name + '">' +
+          (pick && hasPick(pick) ? pick.score.home + ' – ' + pick.score.away : 'Pick') + '</button>';
+      } else if (pick && hasPick(pick)) {
+        state += '<small class="fxrow__pick">' + pick.score.home + ' – ' + pick.score.away + '</small>';
       }
     }
     function team(slug) {
@@ -552,7 +558,12 @@
       return;
     }
     var pick = event.target.closest('[data-open-pick]');
-    if (pick) document.dispatchEvent(new CustomEvent('the90:open-pick', { detail: { id: pick.getAttribute('data-open-pick') } }));
+    if (pick) {
+      event.stopPropagation();
+      document.dispatchEvent(new CustomEvent('the90:open-pick', { detail: { id: pick.getAttribute('data-open-pick') } }));
+      return;
+    }
+
   });
   fixtures.addEventListener('keydown', function (event) {
     if (event.target.matches('.fxrow[role="button"]') && (event.key === 'Enter' || event.key === ' ')) {
