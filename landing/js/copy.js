@@ -60,7 +60,25 @@
     cs:['Aplikace','Síň slávy'], zh:['应用','名人堂']
   };
   var contact = { en:'Contact', es:'Contacto', pt:'Contacto', fr:'Contact', de:'Kontakt', it:'Contatti', nl:'Contact', pl:'Kontakt', tr:'İletişim', ru:'Контакты', uk:'Контакти', ar:'اتصل بنا', cs:'Kontakt', zh:'联系我们' };
+  var round = {
+    en:['Make Every Pick Count','Make all five picks in your Daily Challenge. Every match is a chance to prove your football knowledge and finish the round.'],
+    es:['Haz que cada pronóstico cuente','Completa los cinco pronósticos de tu desafío diario. Cada partido es una oportunidad para demostrar tus conocimientos de fútbol y terminar la ronda.'],
+    pt:['Faz cada palpite contar','Completa os cinco palpites do Desafio Diário. Cada jogo é uma oportunidade de mostrar o que sabes de futebol e terminar a ronda.'],
+    fr:['Chaque pronostic compte','Fais les cinq pronostics de ton défi quotidien. Chaque match est une occasion de prouver tes connaissances du football et de terminer la manche.'],
+    de:['Jeder Tipp zählt','Gib alle fünf Tipps in deiner Tages-Challenge ab. Jedes Spiel bietet dir die Chance, dein Fußballwissen zu zeigen und die Runde abzuschließen.'],
+    it:['Ogni pronostico conta','Completa tutti e cinque i pronostici della sfida quotidiana. Ogni partita è un’occasione per dimostrare la tua conoscenza del calcio e completare il turno.'],
+    nl:['Laat elke voorspelling tellen','Maak alle vijf voorspellingen in je dagelijkse uitdaging. Elke wedstrijd is een kans om je voetbalkennis te bewijzen en de ronde af te maken.'],
+    pl:['Każdy typ ma znaczenie','Oddaj wszystkie pięć typów w codziennym wyzwaniu. Każdy mecz to szansa, by pokazać swoją wiedzę o piłce nożnej i ukończyć rundę.'],
+    tr:['Her tahminin değerini göster','Günlük Mücadeledeki beş tahminin tamamını yap. Her maç, futbol bilgini kanıtlamak ve turu tamamlamak için bir fırsattır.'],
+    ru:['Каждый прогноз важен','Сделай все пять прогнозов ежедневного испытания. Каждый матч — возможность показать свои знания футбола и завершить раунд.'],
+    uk:['Кожен прогноз важливий','Зроби всі п’ять прогнозів щоденного випробування. Кожен матч — можливість показати свої знання футболу та завершити раунд.'],
+    cs:['Každý tip se počítá','Vyplň všech pět tipů v denní výzvě. Každý zápas je příležitostí ukázat své fotbalové znalosti a dokončit kolo.'],
+    ar:['اجعل كل توقّع مهمًا','أكمل التوقّعات الخمسة في التحدي اليومي. كل مباراة فرصة لإثبات معرفتك بكرة القدم وإكمال الجولة.'],
+    zh:['让每次预测都有意义','完成每日挑战的全部五次预测。每场比赛都是展示足球知识、完成本轮挑战的机会。']
+  };
   window.THE90_I18N.LOCALES.forEach(function (locale) {
+    window.THE90_I18N.DICT[locale.code]['benefit.round.title'] = round[locale.code][0];
+    window.THE90_I18N.DICT[locale.code]['benefit.round.body'] = round[locale.code][1];
     window.THE90_I18N.DICT[locale.code]['ftr.contact'] = contact[locale.code];
     window.THE90_I18N.DICT[locale.code]['nav.screens'] = navigation[locale.code][0];
     window.THE90_I18N.DICT[locale.code]['nav.hall'] = navigation[locale.code][1];

@@ -121,7 +121,7 @@
       button.type = 'button';
       button.dataset.index = i % count;
       button.dataset.position = i;
-      button.innerHTML = '<img src="assets/img/carousel/' + (i % count + 1) + '.png" alt="" width="228" height="500">';
+      button.innerHTML = '<img src="assets/img/carousel/' + (i % count + 1) + '.png?v=dec07" alt="" width="228" height="500">';
       rail.appendChild(button);
       slides.push(button);
     }
@@ -311,7 +311,7 @@
           '<div class="mcard__block">' +
             '<div class="mcard__labelrow">' +
               '<span class="mcard__label" data-i18n="dc.mscore">Exact score</span>' +
-              '<span class="mcard__hint">(<span data-i18n="dc.escore">exact score</span>&nbsp;+30&nbsp;' + BALL + ')</span>' +
+              '<span class="mcard__hint">(<span data-i18n="dc.cres">correct result</span>&nbsp;+30&nbsp;' + BALL + ')</span>' +
             '</div>' +
             '<div class="scores">' + drum('home', h) + drum('away', a) + '</div>' +
           '</div>' +
@@ -943,31 +943,34 @@
     }, 120);
   })();
 
-  /* ---------------- pointer tilt / parallax ---------------- */
-  (function tilt() {
-    if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    $$('[data-tilt]').forEach(function (el) {
-      var host = el.closest('section') || document.body;
-      var raf = null, tx = 0, ty = 0;
-      host.addEventListener('mousemove', function (e) {
+  /* Independent depth, translation only: never rotate the hero. */
+  (function parallax() {
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    $$('[data-parallax]').forEach(function (art) {
+      var host = art.closest('section'), layers = $$('[data-depth]', art);
+      var px = 0, py = 0, frame = null;
+      function draw() {
+        frame = null;
         var r = host.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width - .5;
-        var py = (e.clientY - r.top) / r.height - .5;
-        tx = px; ty = py;
-        if (raf) return;
-        raf = requestAnimationFrame(function () {
-          raf = null;
-          el.style.transform =
-            'perspective(1400px) rotateY(' + (tx * 9).toFixed(2) + 'deg) rotateX(' +
-            (-ty * 7).toFixed(2) + 'deg) translate3d(' + (tx * 22).toFixed(1) + 'px,' +
-            (ty * 14).toFixed(1) + 'px,0)';
+        var scroll = Math.max(-.5, Math.min(.5, -r.top / Math.max(r.height, 1)));
+        layers.forEach(function (layer) {
+          var depth = Number(layer.dataset.depth);
+          layer.style.transform = motion.matches ? '' : 'translate(' + (px * depth).toFixed(2) + 'px,' + ((py + scroll * .6) * depth).toFixed(2) + 'px)';
         });
+      }
+      function schedule() { if (frame === null) frame = requestAnimationFrame(draw); }
+      host.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch' || motion.matches) return;
+        var r = host.getBoundingClientRect();
+        px = Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5));
+        py = Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5));
+        schedule();
       });
-      host.addEventListener('mouseleave', function () { el.style.transform = ''; });
-      // a leftover inline transform would fight the stacked mobile layout
-      window.matchMedia('(max-width: 1439px)').addEventListener('change', function (m) {
-        if (m.matches) el.style.transform = '';
-      });
+      host.addEventListener('pointerleave', function () { px = 0; py = 0; schedule(); });
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      motion.addEventListener('change', schedule);
+      schedule();
     });
   })();
 

@@ -76,6 +76,7 @@ html.is-loading .line,html.is-loading .hero__phones,html.is-loading .chip{animat
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400..800&family=Inter:wght@400..800&family=Rubik+One&display=swap">
   <link rel="stylesheet" href="css/landing.css">
 </noscript>
+<link data-css rel="stylesheet" href="css/refresh.css?v=1">
 </head>
 <body>
 <div class="pl" id="pl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -269,12 +270,10 @@ html.is-loading .line,html.is-loading .hero__phones,html.is-loading .chip{animat
         </div>
       </div>
 
-      <div class="hero__art" data-tilt>
-        <img class="hero__phones" src="assets/img/hero-phones.png" alt="THE90 app screens" data-i18n-alt="carousel.title" width="1400" height="1374">
-        <div class="chip">
-          <span class="chip__k" data-i18n="hero.chip">Exact score</span>
-          <span class="chip__v">+30</span>
-        </div>
+      <div class="hero__art" data-parallax>
+        <div class="hero__layer hero__layer--phone" data-depth="12"><img src="assets/img/hero-phone-v2.png" alt="THE90 app screens" data-i18n-alt="carousel.title" width="419" height="491"></div>
+        <div class="hero__layer hero__layer--cards" data-depth="26"><img src="assets/img/hero-cards-v2.png" alt="" width="649" height="705"></div>
+        <div class="hero__layer hero__layer--chip" data-depth="42"><div class="chip"><span class="chip__k" data-i18n="hero.chip">Exact score</span><span class="chip__v">+30</span></div></div>
       </div>
     </div>
     <div class="clubs" aria-hidden="true">
@@ -290,6 +289,27 @@ html.is-loading .line,html.is-loading .hero__phones,html.is-loading .chip{animat
       <h2 class="sec-title" data-i18n="how.title">PLAY FOR PRIDE</h2>
       <p class="sec-sub" data-i18n="how.sub">Five new cards land in Daily Challenge every day. Pick the match result and exact score on all five cards. Every pick brings you closer to the top.</p>
     </header>
+
+    <div class="shell benefits">
+      <article class="benefit" data-reveal>
+        <div class="benefit__surface" aria-hidden="true"><span class="benefit__glow benefit__glow--1"><img src="assets/icons/info-glow-1.svg" alt=""></span></div>
+        <span class="benefit__art"><img src="assets/img/info-points.png" alt="" width="230" height="231" loading="lazy"></span>
+        <h3 data-i18n="feat.f2t">How Points Work</h3>
+        <p data-i18n="feat.f2d">The right result earns 10 points. An exact score earns 30. The same points for everyone.</p>
+      </article>
+      <article class="benefit" data-reveal>
+        <div class="benefit__surface" aria-hidden="true"><span class="benefit__glow benefit__glow--2"><img src="assets/icons/info-glow-2.svg" alt=""></span></div>
+        <span class="benefit__art"><img src="assets/img/info-leaderboard.png" alt="" width="230" height="231" loading="lazy"></span>
+        <h3 data-i18n="global.title">Climb the Global leaderboard</h3>
+        <p data-i18n="global.sub">Fight for the title of THE90 Global Champion.</p>
+      </article>
+      <article class="benefit" data-reveal>
+        <div class="benefit__surface" aria-hidden="true"><span class="benefit__glow benefit__glow--3"><img src="assets/icons/info-glow-3.svg" alt=""></span></div>
+        <span class="benefit__art"><img src="assets/img/info-round.png" alt="" width="230" height="231" loading="lazy"></span>
+        <h3 data-i18n="benefit.round.title">Make Every Pick Count</h3>
+        <p data-i18n="benefit.round.body">Make all five picks in your Daily Challenge. Every match is a chance to prove your football knowledge and finish the round.</p>
+      </article>
+    </div>
 
     <div class="shell features__shell">
       <!-- Daily challenges: the app's pick rail, playable on the page -->
@@ -478,8 +498,8 @@ on your phone</h2>
 </footer>
 
 <script src="js/i18n.js"></script>
-<script src="js/copy.js"></script>
+<script src="js/copy.js?v=dec07"></script>
 <script src="js/faq.js"></script>
-<script src="js/landing.js"></script>
+<script src="js/landing.js?v=dec07"></script>
 </body>
 </html>
