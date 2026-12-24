@@ -308,7 +308,7 @@
      belongs to the pager that carries you back to the chat.
      ======================================================= */
 
-  var drag = { id: null, axis: null, x: 0, y: 0, from: 0, at: 0, time: 0, speed: 0 };
+  var drag = { id: null, axis: null, x: 0, y: 0, from: 0, at: 0, origin: 0, scale: 1, time: 0, speed: 0 };
   var swallowClick = false;
 
   rail.addEventListener('pointerdown', function (event) {
@@ -321,14 +321,16 @@
     drag.y = event.clientY;
     drag.from = position();
     drag.at = rail.scrollLeft;
+    drag.origin = rail.scrollLeft;
+    drag.scale = rail.getBoundingClientRect().width / rail.clientWidth || 1;
     drag.time = event.timeStamp || performance.now();
     drag.speed = 0;
   });
 
   rail.addEventListener('pointermove', function (event) {
     if (event.pointerId !== drag.id) return;
-    var dx = event.clientX - drag.x;
-    var dy = event.clientY - drag.y;
+    var dx = (event.clientX - drag.x) / drag.scale;
+    var dy = (event.clientY - drag.y) / drag.scale;
     if (!drag.axis) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
       if (Math.abs(dy) > Math.abs(dx)) { drag.axis = 'y'; return; }
@@ -342,7 +344,7 @@
 
     var width = railWidth();
     var limit = Math.max(0, rail.scrollWidth - width);
-    var next = clamp(drag.at - dx, 0, limit);
+    var next = clamp(drag.origin - dx, 0, limit);
     rail.scrollLeft = next;
     renderStrip(position());
 

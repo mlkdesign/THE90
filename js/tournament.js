@@ -1372,8 +1372,9 @@
 
     panelScroller.addEventListener('pointermove', function (event) {
       if (event.pointerId !== panelDrag.pointerId) return;
-      var deltaX = event.clientX - panelDrag.startX;
-      var deltaY = event.clientY - panelDrag.startY;
+      var scale = panelScroller.getBoundingClientRect().width / panelScroller.clientWidth || 1;
+      var deltaX = (event.clientX - panelDrag.startX) / scale;
+      var deltaY = (event.clientY - panelDrag.startY) / scale;
       if (!panelDrag.axis) {
         if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 6) return;
         if (Math.abs(deltaY) > Math.abs(deltaX)) {

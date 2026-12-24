@@ -688,7 +688,8 @@
 
   function setState(next) {
     panelState = next;
-    paintPanel(activeTab);
+    // Prepare adjacent pages as well, so they are visible while swiping.
+    panels.forEach(function (panel) { paintPanel(panel.dataset.matchPanel); });
     $$('[data-match-state]').forEach(function (button) {
       button.classList.toggle('is-on', button.dataset.matchState === next);
     });

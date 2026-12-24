@@ -138,7 +138,7 @@
     if (here !== name || from) return false;
     if (event.pointerType === 'mouse' && event.button !== 0) return false;
     // controls keep their clicks, and any rail keeps its own sideways scroll
-    return !event.target.closest('button, a, input, textarea, .picks-track');
+    return !event.target.closest('button, a, input, textarea, .picks-track, .league-panels:not(.is-static), .league-tabs');
   }
 
   function down(event, name) {

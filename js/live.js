@@ -86,12 +86,13 @@
       moved = false;
       dragX = event.clientX;
       dragFrom = track.scrollLeft;
-      track.setPointerCapture(event.pointerId);
     });
     track.addEventListener('pointermove', function (event) {
-      if (!dragging) return;
-      var delta = event.clientX - dragX;
-      if (Math.abs(delta) > 4) moved = true;
+      if (!dragging || event.defaultPrevented) return;
+      var scale = track.getBoundingClientRect().width / track.clientWidth || 1;
+      var delta = (event.clientX - dragX) / scale;
+      if (Math.abs(delta) > 4) { moved = true; if (!track.hasPointerCapture(event.pointerId)) track.setPointerCapture(event.pointerId); }
+      if (!moved) return;
       track.scrollLeft = dragFrom - delta;
     });
     function endDrag() {
@@ -102,6 +103,8 @@
     }
     track.addEventListener('pointerup', endDrag);
     track.addEventListener('pointercancel', endDrag);
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
     // a drag that ended on a slide must not also count as opening it
     track.addEventListener('click', function (event) {
       if (!moved) return;

@@ -503,11 +503,13 @@
       adDragX = event.clientX;
       adDragScroll = adTrack.scrollLeft;
       adTrack.classList.add('is-dragging');
-      adTrack.setPointerCapture(event.pointerId);
     });
     adTrack.addEventListener('pointermove', function (event) {
-      if (!adDragging) return;
-      adTrack.scrollLeft = adDragScroll - (event.clientX - adDragX);
+      if (!adDragging || event.defaultPrevented) return;
+      var scale = adTrack.getBoundingClientRect().width / adTrack.clientWidth || 1;
+      if (Math.abs(event.clientX - adDragX) / scale < 5) return;
+      if (!adTrack.hasPointerCapture(event.pointerId)) adTrack.setPointerCapture(event.pointerId);
+      adTrack.scrollLeft = adDragScroll - (event.clientX - adDragX) / scale;
     });
     function endAdDrag() {
       if (!adDragging) return;
@@ -517,6 +519,8 @@
     }
     adTrack.addEventListener('pointerup', function () { endAdDrag(); restartAdAuto(); });
     adTrack.addEventListener('pointercancel', function () { endAdDrag(); restartAdAuto(); });
+    document.addEventListener('pointerup', function () { if (adDragging) { endAdDrag(); restartAdAuto(); } });
+    document.addEventListener('pointercancel', function () { if (adDragging) { endAdDrag(); restartAdAuto(); } });
   }
   restartAdAuto();
 

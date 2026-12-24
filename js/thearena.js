@@ -121,13 +121,15 @@
       dragging = true;
       dragX = event.clientX;
       dragFrom = featuredViewport.scrollLeft;
-      featuredViewport.setPointerCapture(event.pointerId);
       featuredViewport.classList.add('is-dragging');
     });
 
     featuredViewport.addEventListener('pointermove', function (event) {
-      if (!dragging) return;
-      featuredViewport.scrollLeft = dragFrom - (event.clientX - dragX);
+      if (!dragging || event.defaultPrevented) return;
+      var scale = featuredViewport.getBoundingClientRect().width / featuredViewport.clientWidth || 1;
+      if (Math.abs(event.clientX - dragX) / scale < 5) return;
+      if (!featuredViewport.hasPointerCapture(event.pointerId)) featuredViewport.setPointerCapture(event.pointerId);
+      featuredViewport.scrollLeft = dragFrom - (event.clientX - dragX) / scale;
     });
 
     function endDrag(event) {
@@ -150,6 +152,8 @@
 
     featuredViewport.addEventListener('pointerup', endDrag);
     featuredViewport.addEventListener('pointercancel', endDrag);
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
     featuredViewport.addEventListener('lostpointercapture', function () {
       dragging = false;
       featuredViewport.classList.remove('is-dragging');

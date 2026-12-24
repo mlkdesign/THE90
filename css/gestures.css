@@ -1,0 +1,15 @@
+/* Clip the moving page at the device edge, never at the 16px content gutter. */
+.swipe-viewport{width:100%;min-width:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.swipe-viewport--gutter{width:calc(100% + 32px);margin-inline:-16px}
+.swipe-track{display:flex;align-items:flex-start;width:100%;will-change:transform}
+.swipe-track > [data-swipe-panel],.swipe-track > [data-swipe-panel][hidden]{display:flex!important;flex:0 0 100%;min-width:0;width:100%;box-sizing:border-box}
+.swipe-track > .swipe-panel--gutter{padding-inline:16px}
+.swipe-viewport.is-swiping{cursor:grabbing;user-select:none}
+.swipe-viewport.is-swiping .swipe-track{pointer-events:none}
+.device__screen.is-pointer-dragging,.device__screen.is-pointer-dragging *{cursor:grabbing!important;user-select:none!important}
+.device__screen img{-webkit-user-drag:none}
+.device__screen{user-select:none;-webkit-user-select:none}
+.device__screen input,.device__screen textarea,.device__screen [contenteditable="true"]{user-select:text;-webkit-user-select:text}
+.thearena-content > :not(.thearena-featured-section),[data-screen="support-requests"] .community-scroll{touch-action:pan-y}
+.picks-track,.daterow,.league-tabs,.match-tabs,.thearena-filters,.support-request-tabs{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){.swipe-track{transition:none!important}}
